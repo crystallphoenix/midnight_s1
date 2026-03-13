@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WoW Midnight S1 — Dungeonführer Referenz</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300&display=swap');
+
+  :root {
+    --bg: #0a0810;
+    --bg2: #110e1a;
+    --bg3: #1a1528;
+    --border: #2a2240;
+    --border-glow: #4a3880;
+    --gold: #c8a84b;
+    --gold-light: #e8cc7a;
+    --void: #7b5ea7;
+    --void-light: #a07dd4;
+    --frost: #6bbcd4;
+    --green: #6cba72;
+    --red: #cc5555;
+    --text: #d0c8e8;
+    --text-dim: #7a6fa0;
+    --tank-col: #c8a84b;
+    --heal-col: #6cba72;
+    --dd-col: #cc5555;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Crimson Pro', serif;
+    font-size: 20px;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 80% 40% at 50% 0%, rgba(123,94,167,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 30% at 80% 100%, rgba(107,188,212,0.06) 0%, transparent 50%);
+  }
+
+  header {
+    text-align: center;
+    padding: 32px 20px 20px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(123,94,167,0.15) 0%, transparent 100%);
+    position: relative;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 10%; right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(26px, 4vw, 42px);
+    font-weight: 900;
+    color: var(--gold-light);
+    letter-spacing: 0.06em;
+    text-shadow: 0 0 30px rgba(200,168,75,0.35);
+    line-height: 1.15;
+  }
+  .subtitle {
+    margin-top: 6px;
+    font-size: 20px;
+    color: var(--text-dim);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 300;
+  }
+
+  /* DUNGEON TABS */
+  .dungeon-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 16px 16px 0;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    justify-content: center;
+  }
+
+  .dtab {
+    font-family: 'Cinzel', serif;
+    font-size: 17px;
+    padding: 7px 14px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    border-radius: 4px 4px 0 0;
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+    white-space: nowrap;
+    border-bottom: none;
+  }
+  .dtab:hover { color: var(--gold-light); border-color: var(--border-glow); }
+  .dtab.active {
+    background: var(--bg3);
+    color: var(--gold);
+    border-color: var(--border-glow);
+    border-bottom: 1px solid var(--bg3);
+    box-shadow: 0 0 12px rgba(123,94,167,0.2);
+  }
+  .new-tag {
+    font-size: 15px;
+    background: var(--void);
+    color: #fff;
+    border-radius: 3px;
+    padding: 1px 4px;
+    margin-left: 4px;
+    vertical-align: middle;
+    font-family: 'Crimson Pro', serif;
+    letter-spacing: 0;
+    font-style: normal;
+  }
+
+  .dungeon-panel { display: none; padding: 16px; max-width: 1100px; margin: 0 auto; }
+  .dungeon-panel.active { display: block; }
+
+  /* ROLE TABS */
+  .role-nav {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .rtab {
+    font-family: 'Cinzel', serif;
+    font-size: 18px;
+    padding: 8px 20px;
+    border: 1px solid var(--border);
+    background: var(--bg2);
+    cursor: pointer;
+    border-radius: 4px;
+    letter-spacing: 0.06em;
+    transition: all 0.2s;
+  }
+  .rtab.tank { color: var(--tank-col); }
+  .rtab.heal { color: var(--heal-col); }
+  .rtab.dd   { color: var(--dd-col); }
+  .rtab:hover { border-color: var(--border-glow); background: var(--bg3); }
+  .rtab.active.tank { background: rgba(200,168,75,0.12); border-color: var(--tank-col); box-shadow: 0 0 8px rgba(200,168,75,0.2); }
+  .rtab.active.heal { background: rgba(108,186,114,0.12); border-color: var(--heal-col); box-shadow: 0 0 8px rgba(108,186,114,0.2); }
+  .rtab.active.dd   { background: rgba(204,85,85,0.12); border-color: var(--dd-col); box-shadow: 0 0 8px rgba(204,85,85,0.2); }
+
+  .role-panel { display: none; }
+  .role-panel.active { display: block; }
+
+  /* BOSS CARD */
+  .boss-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .boss-card:hover { border-color: var(--border-glow); }
+
+  .boss-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: linear-gradient(90deg, rgba(26,21,40,0.8), transparent);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .boss-header:hover { background: linear-gradient(90deg, rgba(74,56,128,0.2), transparent); }
+
+  .boss-num {
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    color: var(--text-dim);
+    min-width: 22px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    width: 26px; height: 26px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .boss-name {
+    font-family: 'Cinzel', serif;
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--gold-light);
+    flex: 1;
+  }
+  .boss-toggle {
+    font-size: 18px;
+    color: var(--text-dim);
+    transition: transform 0.2s;
+  }
+  .boss-card.open .boss-toggle { transform: rotate(180deg); }
+
+  .boss-body { display: none; padding: 14px 16px 16px; }
+  .boss-card.open .boss-body { display: block; }
+
+  /* ABILITY LIST */
+  .ability {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 12px;
+    align-items: start;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(42,34,64,0.6);
+  }
+  .ability:last-child { border-bottom: none; }
+
+  .ability-name {
+    font-family: 'Cinzel', serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--void-light);
+    white-space: nowrap;
+    padding-top: 1px;
+  }
+  .ability-desc {
+    font-size: 20px;
+    line-height: 1.55;
+    color: var(--text);
+    font-weight: 300;
+  }
+  .ability-desc strong { color: var(--gold); font-weight: 600; }
+  .ability-desc em { color: var(--frost); font-style: normal; font-weight: 600; }
+  .ability-desc .crit { color: var(--red); font-weight: 600; }
+  .ability-desc .tip { color: var(--green); }
+
+  /* TAGS */
+  .tag {
+    display: inline-block;
+    font-size: 15px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-family: 'Cinzel', serif;
+    vertical-align: middle;
+    margin-left: 4px;
+  }
+  .tag-int { background: rgba(204,85,85,0.25); color: #e87878; border: 1px solid rgba(204,85,85,0.4); }
+  .tag-disp { background: rgba(108,186,114,0.2); color: #8dd492; border: 1px solid rgba(108,186,114,0.4); }
+  .tag-move { background: rgba(107,188,212,0.2); color: #8dd4e8; border: 1px solid rgba(107,188,212,0.4); }
+  .tag-soak { background: rgba(200,168,75,0.2); color: #e8cc7a; border: 1px solid rgba(200,168,75,0.4); }
+  .tag-aoe { background: rgba(123,94,167,0.3); color: #c0a8e8; border: 1px solid rgba(123,94,167,0.5); }
+  .tag-cd { background: rgba(200,168,75,0.15); color: #c8a84b; border: 1px solid rgba(200,168,75,0.3); }
+
+  /* OVERVIEW BOX */
+  .boss-overview {
+    background: rgba(123,94,167,0.08);
+    border: 1px solid rgba(123,94,167,0.2);
+    border-radius: 4px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 20px;
+    color: var(--text-dim);
+    line-height: 1.5;
+    font-style: italic;
+  }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    font-size: 18px;
+    color: var(--text-dim);
+    align-items: center;
+  }
+  .legend span { font-family: 'Cinzel', serif; font-size: 16px; margin-right: 2px; }
+
+  footer {
+    text-align: center;
+    padding: 20px;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 18px;
+    margin-top: 20px;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚔ WoW Midnight — Dungeonführer S1</h1>
+  <div class="subtitle">Alle 8 Dungeons · Tank / Heiler / DD · Boss-Fähigkeiten</div>
+</header>
+
+<div class="legend">
+  <span>Legende:</span>
+  <span class="tag tag-int">Interrupt</span>
+  <span class="tag tag-disp">Dispell</span>
+  <span class="tag tag-move">Ausweichen</span>
+  <span class="tag tag-soak">Abfangen</span>
+  <span class="tag tag-aoe">Gruppen-Schaden</span>
+  <span class="tag tag-cd">CD einsetzen</span>
+</div>
+
+<nav class="dungeon-nav">
+  <button class="dtab active" onclick="showDungeon('ws',this)">Windläuferturm<span class="new-tag">NEU</span></button>
+  <button class="dtab" onclick="showDungeon('mc',this)">Maisarakavernen<span class="new-tag">NEU</span></button>
+  <button class="dtab" onclick="showDungeon('nx',this)">Nexuspunkt Xenas<span class="new-tag">NEU</span></button>
+  <button class="dtab" onclick="showDungeon('mt',this)">Terrasse d. Magister<span class="new-tag">NEU</span></button>
+  <button class="dtab" onclick="showDungeon('aa',this)">Algeth'ar Akademie</button>
+  <button class="dtab" onclick="showDungeon('ps',this)">Grube von Saron</button>
+  <button class="dtab" onclick="showDungeon('st',this)">Sitz d. Triumvirats</button>
+  <button class="dtab" onclick="showDungeon('sr',this)">Himmelsnadel</button>
+</nav>
+
+<!-- ===== WINDLÄUFERTURM ===== -->
+<div id="panel-ws" class="dungeon-panel active">
+  <div class="role-nav">
+    <button class="rtab tank active" onclick="showRole('ws','tank',this)">🛡 Tank</button>
+    <button class="rtab heal" onclick="showRole('ws','heal',this)">💚 Heiler</button>
+    <button class="rtab dd" onclick="showRole('ws','dd',this)">⚔ DD</button>
+  </div>
+
+  <!-- TANK -->
+  <div id="ws-tank" class="role-panel active">
+    <div class="boss-card open">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">1</div>
+        <div class="boss-name">Dämmerglut</div>
+        <div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">Dämmerglut schützt ihr Nest mit Feuersturm. Brennender Schnabel trifft das aktuelle Ziel. Brennende Bö schiebt alle Spieler in Windrichtung.</div>
+        <div class="ability"><div class="ability-name">Sengender Schnabel</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Starker Tank-Buster, fügt dem aktuellen Ziel erheblichen Schaden zu. <strong>Defensiv vor dem Treffer einsetzen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Brennende Bö</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Schiebt alle Spieler in Windrichtung. <strong>Sicherstellen, dass der Tank nicht aus der Nahkampfreichweite gedrückt wird.</strong></div></div>
+        <div class="ability"><div class="ability-name">Feuriger Aufwind</div><div class="ability-desc">Hinterlässt beim Auslaufen einen Feurigen Wirbelwind. <strong>Positionierung beachten, damit der Wirbelwind nicht den Tank trifft.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">2</div>
+        <div class="boss-name">Herrenloser Haufen (Kalis & Latch)</div>
+        <div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">Latch spuckt Schmutz auf Spieler, Kalis greift mit Schattenpfeil an. Bei 100 Energie versucht Latch einen Reißenden Ruck, während Kalis einen Zermürbenden Schrei kanalisiert.</div>
+        <div class="ability"><div class="ability-name">Knochenhacker</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Latch fügt dem aktuellen Ziel erheblichen Schaden zu. <strong>Wichtigster Tank-Buster des Kampfes.</strong></div></div>
+        <div class="ability"><div class="ability-name">Reißender Ruck</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Unterbricht und zieht das erste getroffene Ziel zu Latch. <strong>Tank muss sicherstellen, dass er getroffen wird und nicht ein DD.</strong></div></div>
+        <div class="ability"><div class="ability-name">Zermürbender Schrei</div><div class="ability-desc"><span class="tag tag-aoe">Gruppen-Schaden</span> Erhöht den erlittenen Schaden aller Spieler. <strong>Defensiv aktivieren oder beim Heiler ansagen.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">3</div>
+        <div class="boss-name">Kommandant Kroluk</div>
+        <div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">Kroluk kämpft mit Rücksichtslosem Sprung und Toben. Bei 66% und 33% Gesundheit ruft er Verstärkung — er ist immun bis seine Kriegertruppe besiegt ist.</div>
+        <div class="ability"><div class="ability-name">Toben</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Fügt dem aktuellen Ziel anhaltenden Schaden zu. <strong>Dauerschaden — Defensivs in Rotation halten.</strong></div></div>
+        <div class="ability"><div class="ability-name">Schlachtruf</div><div class="ability-desc"><span class="tag tag-aoe">Gruppen-Schaden</span> Ruft Elitekämpfer herbei und verursacht Gruppenweiten Schaden. <strong>Adds sofort aufnehmen, Boss ist währenddessen immune.</strong></div></div>
+        <div class="ability"><div class="ability-name">Klingensturm</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Schaden an alle Spieler in Kroluks Pfad. <strong>Aus dem Weg gehen.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">4</div>
+        <div class="boss-name">Das rastlose Herz</div>
+        <div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">Setzt Pfeilregen und Böenschuss ein. Bei 100 Energie schießt es einen windgetränkten Pfeil, der einen sich ausdehnenden Ring aus Wogendem Wind erzeugt.</div>
+        <div class="ability"><div class="ability-name">Sturmschlag</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Wirft den Tank zurück und erhöht kurzzeitig den erlittenen Schaden. <strong>Defensiv einsetzen, Positionierung nach dem Knockback beachten.</strong></div></div>
+        <div class="ability"><div class="ability-name">Turbulente Pfeile</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Wirft Spieler in die Luft wenn sie berührt werden. <strong>Aus dem Weg bleiben.</strong></div></div>
+        <div class="ability"><div class="ability-name">Zielgenaue Windexplosion</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Erzeugt einen tödlichen, sich ausdehnenden Ring aus Wogendem Wind. <strong>Absolut tödlich — sofort ausweichen.</strong></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEILER -->
+  <div id="ws-heal" class="role-panel">
+    <div class="boss-card open">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">1</div><div class="boss-name">Dämmerglut</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Feuriger Aufwind</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Verursacht erheblichen Schaden an betroffene Spieler. <strong>Sofort heilen wenn der Debuff fällt.</strong></div></div>
+        <div class="ability"><div class="ability-name">Brennende Bö</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Schiebt alle Spieler — kann Heilkegel-Positionierung durcheinanderbringen. <strong>Mobile Heilung priorisieren.</strong></div></div>
+        <div class="ability"><div class="ability-name">Feuriger Wirbelwind</div><div class="ability-desc">Entsteht nach Aufwind. <strong>Spieler heilen die unabsichtlich hineingerieten.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">2</div><div class="boss-name">Herrenloser Haufen (Kalis & Latch)</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Zermürbender Schrei</div><div class="ability-desc"><span class="tag tag-cd">CD</span><span class="tag tag-aoe">Gruppen-Schaden</span> Erhöht erlittenen Schaden aller Spieler erheblich. <strong>Gruppen-Heilungs-CD hier einsetzen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Reißender Ruck</div><div class="ability-desc">Unterbricht und zieht Spieler zu Latch. <strong>Gezogene Spieler sofort aufheilen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Schattenpfeil</div><div class="ability-desc"><span class="tag tag-int">Interrupt</span> Schaden an einzelnen Spieler wenn nicht unterbrochen. <strong>Sicherstellen dass DDs sicher interrupten.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">3</div><div class="boss-name">Kommandant Kroluk</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Schlachtruf</div><div class="ability-desc"><span class="tag tag-cd">CD</span><span class="tag tag-aoe">Gruppen-Schaden</span> Massiver Gruppenweiter Schaden + Adds erscheinen. <strong>Gruppen-CD jetzt, Tank beim Aufnehmen der Adds unterstützen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Rücksichtsloser Sprung</div><div class="ability-desc"><span class="tag tag-aoe">Gruppen-Schaden</span> Schaden an Spieler im Einschlagsbereich. <strong>Burst-Heilung nach dem Sprung.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">4</div><div class="boss-name">Das rastlose Herz</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Böenschuss</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Schwerer anhaltender Schaden auf das Zielspieler. <strong>Priorität-Heilziel — nicht vernachlässigen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Turbulente Pfeile</div><div class="ability-desc">Wirft Spieler in die Luft. <strong>Spieler heilen die in der Luft Schaden nehmen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Zielgenaue Windexplosion</div><div class="ability-desc"><span class="tag tag-aoe">Gruppen-Schaden</span> Tödlicher Ring — <span class="crit">letaler Gruppenweiter Burst wenn Spieler nicht ausweichen.</span> <strong>Gruppen-CD bereithalten.</strong></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DD -->
+  <div id="ws-dd" class="role-panel">
+    <div class="boss-card open">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">1</div><div class="boss-name">Dämmerglut</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Feuriger Aufwind</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Hinterlässt beim Ablaufen einen Feurigen Wirbelwind am Aufenthaltsort. <strong>Sicherstellen dass die Wirbelwindposition den Boss oder andere nicht blockiert.</strong></div></div>
+        <div class="ability"><div class="ability-name">Brennende Bö</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Schiebt alle Spieler in Windrichtung. <strong>Kein Rücken zum Abgrund stellen.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">2</div><div class="boss-name">Herrenloser Haufen (Kalis & Latch)</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Belebtes Tier</div><div class="ability-desc"><span class="crit">Kritisch:</span> <strong>Beide Bosse so nah wie möglich gleichzeitig töten.</strong> Wenn Kalis stirbt, dreht Latch durch (Bestialischer Zorn). Wenn Latch stirbt, versucht Kalis ihn wiederzubeleben.</div></div>
+        <div class="ability"><div class="ability-name">Schattenpfeil</div><div class="ability-desc"><span class="tag tag-int">Interrupt</span> Muss unterbrochen werden. <strong>Interrupt-Rotation koordinieren.</strong></div></div>
+        <div class="ability"><div class="ability-name">Eisfalle</div><div class="ability-desc"><span class="tag tag-soak">Abfangen</span> Wer in einem Eisblock steckt, stoppt Nekraxx' Angriff und betäubt ihn kurz. <strong>Gezielt in Eisfallen laufen wenn Nekraxx angreift.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">3</div><div class="boss-name">Kommandant Kroluk</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Schlachtruf</div><div class="ability-desc"><span class="tag tag-aoe">Gruppen-Schaden</span> Ruft Elitesoldaten herbei. <strong>Adds priorisieren — Boss hat Immunität bis alle Adds tot sind.</strong></div></div>
+        <div class="ability"><div class="ability-name">Klingensturm</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Schaden in Kroluks Pfad. <strong>Aus dem Weg gehen.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">4</div><div class="boss-name">Das rastlose Herz</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Turbulente Pfeile</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Wirft Spieler in die Luft wenn berührt. <strong>Distanz halten und ausweichen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Zielgenaue Windexplosion</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Tödlicher sich ausdehnender Ring. <strong>Sofort nach außen bewegen wenn der Pfeil einschlägt.</strong></div></div>
+        <div class="ability"><div class="ability-name">Böenschuss</div><div class="ability-desc">Zielt auf einen Spieler mit anhaltenden Pfeilen. <strong>Defensiv einsetzen wenn man das Ziel ist.</strong></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAISARAKAVERNEN ===== -->
+<div id="panel-mc" class="dungeon-panel">
+  <div class="role-nav">
+    <button class="rtab tank active" onclick="showRole('mc','tank',this)">🛡 Tank</button>
+    <button class="rtab heal" onclick="showRole('mc','heal',this)">💚 Heiler</button>
+    <button class="rtab dd" onclick="showRole('mc','dd',this)">⚔ DD</button>
+  </div>
+
+  <!-- TANK -->
+  <div id="mc-tank" class="role-panel active">
+    <div class="boss-card open">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">1</div><div class="boss-name">Muro'jin & Nekraxx</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">Muro'jin wirft Eisfallen und setzt Sperrfeuer ein. Nekraxx wirft Federn und stürzt auf Spieler zu. Beide teilen ihr Schicksal.</div>
+        <div class="ability"><div class="ability-name">Flankierender Speer</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Muro'jin springt hinter sein Ziel und lässt es bluten. <strong>Beim Einsetzen Defensiv aktivieren — Blutungsschaden anhaltend.</strong></div></div>
+        <div class="ability"><div class="ability-name">Eisfalle</div><div class="ability-desc">Muro'jin wirft Eisfallen auf Spieler. <strong>Als Tank wenn möglich meiden, DDs nutzen sie taktisch gegen Nekraxx.</strong></div></div>
+        <div class="ability"><div class="ability-name">Bestialischer Zorn</div><div class="ability-desc"><span class="crit">Kritisch:</span> Wenn Muro'jin stirbt, dreht Nekraxx durch. <strong>Beide Bosse gleichzeitig töten lassen.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">2</div><div class="boss-name">Vordaza</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">Vordaza beschießt Spieler mit nekrotischer Energie und manipuliert Geister. Sie kanalisiert Nekrotische Konvergenz bis unterbrochen.</div>
+        <div class="ability"><div class="ability-name">Mana-Klau</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Schwerer Schaden am aktuellen Ziel + Heilungsabsorption. <strong>Defensiv vor dem Cast — Heiler informieren dass Heilung absorbiert wird.</strong></div></div>
+        <div class="ability"><div class="ability-name">Instabile Phantome</div><div class="ability-desc">Phantome verfolgen Spieler. <strong>Phantome NICHT angreifen — sie explodieren sonst für Gruppenweiten Schaden (Nagender Schrecken).</strong></div></div>
+        <div class="ability"><div class="ability-name">Todesschleier</div><div class="ability-desc">Während des Todesschleiers ist Vordaza ununterbrechbar. <strong>Schild abwarten bevor Nekrotische Konvergenz interruptet werden kann.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">3</div><div class="boss-name">Rak'tul, Seelengefäß</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">Rak'tul prügelt Spieler mit Seelenbrecherkombo und Seelenzerschmetterer. Seine Seelenreißerbrüllen schickt Spielerseelen in rastlose Massen.</div>
+        <div class="ability"><div class="ability-name">Seelenzerschmetterer</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Schwerer Schaden + wirft das aktuelle Ziel in die Luft. <strong>Defensiv einsetzen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Seelen zerquetschen</div><div class="ability-desc">Platziert Seelenbindende Totems. <strong>Aus Totems rauslaufen — sonst wird ein anderer Spieler gebunden.</strong></div></div>
+        <div class="ability"><div class="ability-name">Seelenreißerbrüllen</div><div class="ability-desc"><span class="tag tag-aoe">Gruppen-Schaden</span> Schickt Spielerseelen in rastlose Massen. <strong>Defensiv aktivieren — massive Gruppenphase danach.</strong></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEILER -->
+  <div id="mc-heal" class="role-panel">
+    <div class="boss-card open">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">1</div><div class="boss-name">Muro'jin & Nekraxx</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Verseuchte Stachelfedern</div><div class="ability-desc"><span class="tag tag-cd">CD</span><span class="tag tag-disp">Dispell</span> Nekraxx verursacht erheblichen Schaden an alle Spieler und infiziert sie. <strong>Krankheitsdebuffs sofort dispellen — anhaltend wenn ignoriert.</strong></div></div>
+        <div class="ability"><div class="ability-name">Eisfalle</div><div class="ability-desc">Spieler in Eis eingeschlossen — kurze Immobilisierung. <strong>Eingefrorene Spieler aufheilen, Nekraxx wird kurz betäubt.</strong></div></div>
+        <div class="ability"><div class="ability-name">Herabstürzen</div><div class="ability-desc">Nekraxx stürzt auf einen Spieler. <strong>Zielspieler sofort aufheilen nach dem Einschlag.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">2</div><div class="boss-name">Vordaza</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Mana-Klau</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Tank-Heilungsabsorption — schwer zu heilen. <strong>Externe Defensivs auf Tank legen wenn vorhanden.</strong></div></div>
+        <div class="ability"><div class="ability-name">Instabile Phantome</div><div class="ability-desc">Wenn Phantome getötet werden: Nagender Schrecken auf alle. <strong>Spieler warnen — Phantome NICHT töten, sie kollidieren lassen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Nekrotische Konvergenz</div><div class="ability-desc"><span class="tag tag-cd">CD</span><span class="tag tag-aoe">Gruppen-Schaden</span> Massiver Gruppenweiter Schaden — muss unterbrochen werden. <strong>Gruppen-CD bereithalten falls Interrupt zu spät kommt.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">3</div><div class="boss-name">Rak'tul, Seelengefäß</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Seelen zerquetschen</div><div class="ability-desc">Totems binden Spieler aneinander. <strong>Gebundene Spieler priorisieren heilen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Seelenreißerbrüllen</div><div class="ability-desc"><span class="tag tag-cd">CD</span><span class="tag tag-aoe">Gruppen-Schaden</span> Seelen werden ausgeschickt. <strong>Seelenphasen sind kritische Heilfenster — alle CD einsetzen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Todesüberwältigtes Gefäß</div><div class="ability-desc"><span class="tag tag-aoe">Gruppen-Schaden</span> Schwerer Schaden an alle. <strong>Gruppen-CD bereithalten.</strong></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DD -->
+  <div id="mc-dd" class="role-panel">
+    <div class="boss-card open">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">1</div><div class="boss-name">Muro'jin & Nekraxx</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Eisfallen-Mechanik</div><div class="ability-desc"><span class="tag tag-soak">Abfangen</span> <span class="crit">Aktiv nutzen:</span> Wenn ihr in einer Eisfalle steckt und Nekraxx' Herabstürzen euch trifft, wird Nekraxx betäubt. <strong>Taktisch in Eisfallen laufen wenn Nekraxx angreift.</strong></div></div>
+        <div class="ability"><div class="ability-name">Belebtes Tier</div><div class="ability-desc"><span class="crit">Kritisch:</span> Wenn Kalis stirbt, dreht Nekraxx aus. Wenn Latch stirbt versucht Muro'jin Nekraxx wiederzubeleben. <strong>Beide gleichzeitig killen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Sperrfeuer</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Muro'jin beschießt Spieler. <strong>Kein stehenbleiben im Beschussbereich.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">2</div><div class="boss-name">Vordaza</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Instabile Phantome</div><div class="ability-desc"><span class="crit">Kritisch — NICHT töten!</span> Phantome verfolgen Spieler. <strong>Phantome kollidieren lassen, nicht angreifen. Beim Sterben: Gruppenweiter Debuff.</strong></div></div>
+        <div class="ability"><div class="ability-name">Todesschleier</div><div class="ability-desc">Vordaza ist während des Schilds ununterbrechbar. <strong>Schild abwarten — erst dann Nekrotische Konvergenz interrupten.</strong></div></div>
+        <div class="ability"><div class="ability-name">Nekrotische Konvergenz</div><div class="ability-desc"><span class="tag tag-int">Interrupt</span> Massiver Gruppenweiter Schaden wenn nicht unterbrochen. <strong>Höchste Interrupt-Priorität nach Schildende.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">3</div><div class="boss-name">Rak'tul, Seelengefäß</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Seelen zerquetschen</div><div class="ability-desc">Totems am Aufenthaltsort. <strong>Sofort aus Totembereich rauslaufen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Welkende Seele</div><div class="ability-desc">Nach dem Brüllen werden Spielerseelen ausgeschickt. <strong>Defensiv nutzen, Seele zurück zum Körper navigieren.</strong></div></div>
+        <div class="ability"><div class="ability-name">Todesüberwältigtes Gefäß</div><div class="ability-desc"><span class="tag tag-aoe">Gruppen-Schaden</span> Schwerer Schaden an alle. <strong>Defensiv aktivieren.</strong></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== NEXUSPUNKT XENAS ===== -->
+<div id="panel-nx" class="dungeon-panel">
+  <div class="role-nav">
+    <button class="rtab tank active" onclick="showRole('nx','tank',this)">🛡 Tank</button>
+    <button class="rtab heal" onclick="showRole('nx','heal',this)">💚 Heiler</button>
+    <button class="rtab dd" onclick="showRole('nx','dd',this)">⚔ DD</button>
+  </div>
+
+  <div id="nx-tank" class="role-panel active">
+    <div class="boss-card open">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">1</div><div class="boss-name">Chefkernschmied Kasreth</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">Kasreth und die Schattenguard-Ätherier bewachen das Kernfunkenwerk. Arkaner Schock muss unterbrochen werden. Flusskollaps erzeugt Flächen.</div>
+        <div class="ability"><div class="ability-name">Arkanschock</div><div class="ability-desc"><span class="tag tag-int">Interrupt</span> Muss unterbrochen werden — massiver Schaden wenn nicht gestoppt. <strong>Interrupt-Rotation aufbauen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Flusskollaps-Flächen</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Arkane Flächen entstehen. <strong>Positionierung sicherstellen, Boss nicht in Flächen tanken.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">2</div><div class="boss-name">Kernwächterin Nysarra</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">Nysarra greift mit Umbralpeitsche an, die nahe Spieler trifft. Gebrochene Bilder erscheinen als Lichtnarbenflammen.</div>
+        <div class="ability"><div class="ability-name">Umbralpeitsche</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Trifft das Ziel und nahe Spieler — hinterlässt Leerenwunde (erhöhter Schaden). <strong>Gruppe vom Tank wegrücken lassen. Defensiv beim Stack-Aufbau.</strong></div></div>
+        <div class="ability"><div class="ability-name">Lichtnarbe-Flamme</div><div class="ability-desc"><span class="tag tag-soak">Abfangen</span> Betäubt bei Einschlag und gibt Heilige Energie — alle müssen in die Zone. <strong>Heilige Energie nutzen — erhöhter Schaden auf Boss.</strong></div></div>
+        <div class="ability"><div class="ability-name">Verdunkelnder Schritt</div><div class="ability-desc">Schlägt nahestehende Spieler zusätzlich. <strong>DDs auf Abstand halten, wenn möglich.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">3</div><div class="boss-name">Lothraxion</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">Gebrochene Bilder flackern und greifen an. Bei voller Macht versteckt sich Lothraxion unter seinen Kopien und kanalisiert Göttliche List.</div>
+        <div class="ability"><div class="ability-name">Sengende Wunde</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Schwerer physischer Schaden + Strahlende Narben-Debuff. <strong>Defensiv bei jedem Treffer — Narben stapeln sich.</strong></div></div>
+        <div class="ability"><div class="ability-name">Gespiegelte Verwundung</div><div class="ability-desc">Gebrochene Bilder schlagen zu wenn man zu nah steht. <strong>Abstand zu allen Kopien halten.</strong></div></div>
+        <div class="ability"><div class="ability-name">Göttliche List</div><div class="ability-desc"><span class="tag tag-int">Interrupt</span><span class="tag tag-aoe">Gruppen-Schaden</span> Massiver Gruppenweiter Schaden bis Lothraxion unterbrochen wird. <strong>Boss unter den Kopien finden und sofort interrupten.</strong></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="nx-heal" class="role-panel">
+    <div class="boss-card open">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">1</div><div class="boss-name">Chefkernschmied Kasreth</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Gruppenweiter Arkanen Schaden</div><div class="ability-desc">Wenn Arkanschock nicht unterbrochen wird: massiver Schaden. <strong>Interrupt-Koordination sicherstellen, Gruppen-CD bereithalten.</strong></div></div>
+        <div class="ability"><div class="ability-name">Flusskollaps</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Flächen beschädigen Spieler. <strong>Spieler aus Flächen rausheilen.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">2</div><div class="boss-name">Kernwächterin Nysarra</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Verdunkelnder Schritt + nahe Spieler</div><div class="ability-desc">Nysarra trifft nahe Spieler zusätzlich. <strong>Gruppenweite Heilung priorisieren wenn Spieler sich clustern.</strong></div></div>
+        <div class="ability"><div class="ability-name">Lichtnarbe-Flamme</div><div class="ability-desc"><span class="tag tag-soak">Abfangen</span> Alle Spieler müssen in Zone für Heilige Energie. <strong>In Zone bleiben — erhöhter Schaden auf Boss während des Fensters.</strong></div></div>
+        <div class="ability"><div class="ability-name">Untergeordnete</div><div class="ability-desc">Nysarra ruft Untergebene. <strong>Gruppenweite Heilung wenn Add-Phase beginnt.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">3</div><div class="boss-name">Lothraxion</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Glanzhafte Ausbreitung</div><div class="ability-desc"><span class="tag tag-aoe">Gruppen-Schaden</span> Schaden an nahe Spieler beim Einschlag. <strong>Spieler verteilen — Heilung nach Einschlag.</strong></div></div>
+        <div class="ability"><div class="ability-name">Göttliche List</div><div class="ability-desc"><span class="tag tag-cd">CD</span><span class="tag tag-aoe">Gruppen-Schaden</span> Schaden bis Interrupt. <strong>Gruppen-CD jetzt wenn Interrupt zu spät kommt.</strong></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="nx-dd" class="role-panel">
+    <div class="boss-card open">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">1</div><div class="boss-name">Chefkernschmied Kasreth</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Arkanschock</div><div class="ability-desc"><span class="tag tag-int">Interrupt</span> Höchste Interrupt-Priorität. <strong>Interrupt-Rotation koordinieren.</strong></div></div>
+        <div class="ability"><div class="ability-name">Flusskollaps-Flächen</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Arkane Flächen auf dem Boden. <strong>Nicht stehenbleiben.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">2</div><div class="boss-name">Kernwächterin Nysarra</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Lichtnarbe-Flamme</div><div class="ability-desc"><span class="tag tag-soak">Abfangen</span> Das Gebrochene Bild erschlägt das Ziel und hinterlässt eine heilige Zone. <strong>In die Zone laufen — gibt 300% erhöhten Schaden auf Boss (DPS-CDs reinwerfen!).</strong></div></div>
+        <div class="ability"><div class="ability-name">Verdunkelnder Schritt</div><div class="ability-desc">Nysarra schlägt nahe Spieler. <strong>Auf Abstand gehen nach dem Schlag.</strong></div></div>
+        <div class="ability"><div class="ability-name">Untergeordnete</div><div class="ability-desc"><span class="tag tag-int">Interrupt</span> Untergebene interrupten. <strong>Casts der Untergebenen stoppen.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">3</div><div class="boss-name">Lothraxion</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Glanzhafte Ausbreitung</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Schaden an nahe Spieler beim Einschlag. <strong>Verteilen wenn getargettet.</strong></div></div>
+        <div class="ability"><div class="ability-name">Gespiegelte Verwundung</div><div class="ability-desc">Gebrochene Bilder schlagen zu wenn zu nah. <strong>Abstand zu Kopien halten.</strong></div></div>
+        <div class="ability"><div class="ability-name">Göttliche List</div><div class="ability-desc"><span class="tag tag-int">Interrupt</span> Lothraxion versteckt sich unter Kopien und kanalisiert Massenangriff. <strong>Echten Lothraxion finden und sofort interrupten.</strong></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TERRASSE DER MAGISTER ===== -->
+<div id="panel-mt" class="dungeon-panel">
+  <div class="role-nav">
+    <button class="rtab tank active" onclick="showRole('mt','tank',this)">🛡 Tank</button>
+    <button class="rtab heal" onclick="showRole('mt','heal',this)">💚 Heiler</button>
+    <button class="rtab dd" onclick="showRole('mt','dd',this)">⚔ DD</button>
+  </div>
+
+  <div id="mt-tank" class="role-panel active">
+    <div class="boss-card open">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">1</div><div class="boss-name">Arkanotron-Kustos</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">Dieser arkane Konstrukt hält Ordnung und bestraft Regelbrüche. Fähigkeitsdaten noch in Entwicklung zum Launchzeitpunkt.</div>
+        <div class="ability"><div class="ability-name">Abstoßendes Schmettern</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Tank-Buster mit Knockback. <strong>Defensiv einsetzen, Positionierung am Rand des Raums vermeiden.</strong></div></div>
+        <div class="ability"><div class="ability-name">Ätherische Fesseln</div><div class="ability-desc"><span class="tag tag-disp">Dispell</span> Arkan-Fesselung auf Spielern. <strong>Sofort dispellen — Schaden eskaliert.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">2</div><div class="boss-name">Seranel Sonnenpeitsche</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">Seranel setzt Unterdrückungszonen ein die bei Runenmalen Rückkopplung auslösen. Bei 100 Energie: Schwur der Stille für alle außerhalb der Unterdrückungszone.</div>
+        <div class="ability"><div class="ability-name">Beschleunigungsschutz</div><div class="ability-desc"><span class="tag tag-disp">Dispell</span> <span class="crit">Kritisch:</span> Erhöht Seranels Angriffsgeschwindigkeit massiv. <strong>SOFORT vom Boss entfernen (Purge/Stehlen) — sonst kaum tankbar.</strong></div></div>
+        <div class="ability"><div class="ability-name">Schwur der Stille</div><div class="ability-desc"><span class="tag tag-aoe">Gruppen-Schaden</span> Massiver Schaden + Stille für alle außerhalb der Zone. <strong>In der Unterdrückungszone stehen bleiben wenn Schwur cast wird.</strong></div></div>
+        <div class="ability"><div class="ability-name">Runenmal + Rückkopplung</div><div class="ability-desc">In Unterdrückungszone mit Runenmal: Stille + Kampfunfähigkeit. <strong>Tank darf nicht in Zone stehen wenn Runenmal aktiv ist.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">3</div><div class="boss-name">Gemellus</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">Gemellus verdreifacht sich bei 90% und 50%. Alle Klone sind durch Synaptischen Nexus verbunden und greifen gemeinsam an. Bei 100 Energie: Astraler Griff zieht alle Spieler.</div>
+        <div class="ability"><div class="ability-name">Astraler Griff</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Zieht Spieler zu ihrem jeweiligen Gemellus-Klon. <strong>Bereits gestackte Void-Pfützen beachten — nicht in sie gezogen werden.</strong></div></div>
+        <div class="ability"><div class="ability-name">Leeresekretionen</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Kosmische Void-Pfützen am Boden. <strong>Boss aus Pfützen herausbewegen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Kosmischer Stich</div><div class="ability-desc">Mittlerer Schaden regelmäßig. <strong>Defensiv bei Mehrfach-Klonen.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">4</div><div class="boss-name">Degentrius</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">Degentrius setzt instabile Void-Essenz frei. Void-Moten werden in Brennpunkte des Zwielichts-Zynosurs gesetzt und kanalisieren Void-Strom auf Degentrius.</div>
+        <div class="ability"><div class="ability-name">Nullbombe</div><div class="ability-desc"><span class="tag tag-soak">Abfangen</span> Massiver Schaden an alle wenn kein Spieler die Bombe abfängt. <strong>Auf der Bombe stehen — Defensiv einsetzen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Instabile Void-Essenz</div><div class="ability-desc"><span class="tag tag-soak">Abfangen</span> Wenn kein Spieler darunter steht: Gruppen-Schaden. <strong>Unter der Essenz stehen beim Einschlag.</strong></div></div>
+        <div class="ability"><div class="ability-name">Void-Strom</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Betäubt Spieler die hineinlaufen. <strong>Strahlen vollständig meiden.</strong></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="mt-heal" class="role-panel">
+    <div class="boss-card open">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">1</div><div class="boss-name">Arkanotron-Kustos</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Energiekugeln</div><div class="ability-desc"><span class="tag tag-soak">Abfangen</span> DDs müssen Kugeln aufnehmen um zu verhindern dass der Boss Energie gewinnt. <strong>Spieler die Kugeln aufnehmen sofort heilen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Ätherische Fesseln</div><div class="ability-desc"><span class="tag tag-disp">Dispell</span> Sofort dispellen. <strong>Priorität-Dispell.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">2</div><div class="boss-name">Seranel Sonnenpeitsche</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Schwur der Stille</div><div class="ability-desc"><span class="tag tag-cd">CD</span><span class="tag tag-aoe">Gruppen-Schaden</span> Massiver Schaden + Stille außerhalb Zone. <strong>In Unterdrückungszone positionieren. Instant-Heils bereithalten.</strong></div></div>
+        <div class="ability"><div class="ability-name">Runenmal</div><div class="ability-desc">Mittlerer Schaden an nahe Spieler. <strong>Runenmal-Spieler von der Gruppe fernhalten.</strong></div></div>
+        <div class="ability"><div class="ability-name">Beschleunigungsschutz</div><div class="ability-desc"><span class="tag tag-disp">Dispell</span> Wenn nicht gepurged: Tank nimmt massiv mehr Schaden. <strong>DDs/Tank müssen purgen — falls nicht möglich Heilungs-CD für Tank.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">3</div><div class="boss-name">Gemellus</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Kosmischer Stich</div><div class="ability-desc"><span class="tag tag-aoe">Gruppen-Schaden</span> Regelmäßiger Schaden. <strong>Bei 3 Klonen konstant heilen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Astraler Griff</div><div class="ability-desc">Zieht alle Spieler. <strong>Spieler nach dem Zug sofort aufheilen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Leeresekretionen</div><div class="ability-desc">Pfützen am Boden. <strong>Spieler aus Pfützen heilen.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">4</div><div class="boss-name">Degentrius</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Zehrender Verfall</div><div class="ability-desc"><span class="tag tag-disp">Dispell</span> Erstellt Entropie-Orbs beim Entfernen. <strong>Sofort dispellen — aber Orb-Position beachten.</strong></div></div>
+        <div class="ability"><div class="ability-name">Instabile Void-Essenz</div><div class="ability-desc">Wenn niemand abfängt: Gruppenweiter Schaden. <strong>Spieler heilen die Essenz abfangen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Void-Strom</div><div class="ability-desc">Betäubt Spieler in Strahlen. <strong>Betäubte Spieler priorisieren.</strong></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="mt-dd" class="role-panel">
+    <div class="boss-card open">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">1</div><div class="boss-name">Arkanotron-Kustos</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Energiekugeln</div><div class="ability-desc"><span class="tag tag-soak">Abfangen</span> Kugeln bewegen sich auf Boss zu — wenn sie ihn erreichen: 20% Energie. <strong>Kugeln abfangen, Defensiv einsetzen beim Aufnehmen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Ätherische Fesseln</div><div class="ability-desc"><span class="tag tag-disp">Dispell</span> Sofort dispellen wenn möglich. <strong>Heiler machen Dispell — DDs melden wenn gefesselt.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">2</div><div class="boss-name">Seranel Sonnenpeitsche</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Schwur der Stille</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Außerhalb Zone: Stille + Schaden. <strong>In Unterdrückungszone stehen wenn der Schwur gecastet wird.</strong></div></div>
+        <div class="ability"><div class="ability-name">Beschleunigungsschutz</div><div class="ability-desc"><span class="tag tag-disp">Dispell</span> <span class="crit">Höchste Priorität:</span> Purge/Stehlen wenn vorhanden. <strong>Sofort vom Boss entfernen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Runenmal + Zone</div><div class="ability-desc">Runenmal-Spieler in Zone = Stille. <strong>Mit Runenmal aus der Zone rausgehen.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">3</div><div class="boss-name">Gemellus</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Verdreifachung</div><div class="ability-desc"><span class="crit">Mechanik:</span> Gemellus klont sich bei 90% und 50%. <strong>Alle Klone fokussieren — gemeinsame HP.</strong></div></div>
+        <div class="ability"><div class="ability-name">Leeresekretionen</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Void-Pfützen am Aufenthaltsort. <strong>Nicht stehen bleiben.</strong></div></div>
+        <div class="ability"><div class="ability-name">Astraler Griff</div><div class="ability-desc">Zieht zu jeweiligem Klon. <strong>Defensiv wenn in Richtung Pfütze gezogen wird.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">4</div><div class="boss-name">Degentrius</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Instabile Void-Essenz</div><div class="ability-desc"><span class="tag tag-soak">Abfangen</span> <span class="crit">Wenn niemand steht: Gruppenweiter Schaden.</span> <strong>Unter der Essenz positionieren bevor Einschlag.</strong></div></div>
+        <div class="ability"><div class="ability-name">Void-Strom</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Strahlen die zwischen Brennpunkten verlaufen. <strong>Nicht durch Strahlen laufen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Nullbombe</div><div class="ability-desc"><span class="tag tag-soak">Abfangen</span> Massiver Schaden wenn niemand draufsteht. <strong>Tank übernimmt — DDs bei Tank-Debuff helfen.</strong></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ALGETH'AR AKADEMIE ===== -->
+<div id="panel-aa" class="dungeon-panel">
+  <div class="role-nav">
+    <button class="rtab tank active" onclick="showRole('aa','tank',this)">🛡 Tank</button>
+    <button class="rtab heal" onclick="showRole('aa','heal',this)">💚 Heiler</button>
+    <button class="rtab dd" onclick="showRole('aa','dd',this)">⚔ DD</button>
+  </div>
+
+  <div id="aa-tank" class="role-panel active">
+    <div class="boss-card open">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">1</div><div class="boss-name">Vexamus</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">Arkan-Sphären bewegen sich auf Vexamus zu. Wenn eine Sphäre ihn erreicht: 20% Energie + Gruppenweiter Schaden. Bei 100 Energie: Arkanriss unter allen Spielern.</div>
+        <div class="ability"><div class="ability-name">Arkane Woge</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Massiver Schaden + Kegelbereich auf Tank. <strong>Kegel von Gruppe wegdrehen. Defensiv aktivieren.</strong></div></div>
+        <div class="ability"><div class="ability-name">Arkan-Sphären abfangen</div><div class="ability-desc"><span class="tag tag-soak">Abfangen</span> Tank kann mehrere Sphären aufnehmen. <strong>Möglichst viele Sphären aufnehmen — Defensiv beim Aufnehmen, Übersurgung-Debuff nicht stapeln.</strong></div></div>
+        <div class="ability"><div class="ability-name">Arkanriss</div><div class="ability-desc"><span class="tag tag-aoe">Gruppen-Schaden</span> Massiver Schaden an alle + Flächen. <strong>Defensiv aktivieren. Boss so positionieren dass Flächen nicht den Kampfbereich versperren.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">2</div><div class="boss-name">Crawth</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">Kernmechanik: Bälle in Tore schießen (75% und 45% HP). Rotes Tor = Feuersturm + Stun-Boss-Phase. Blaues Tor = Wirbelwinde + Haste-Buffs für Spieler.</div>
+        <div class="ability"><div class="ability-name">Wilder Pickschlag</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Massiver physischer Schaden auf Tank. <strong>Defensiv vor dem Treffer einsetzen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Tauber Schrei</div><div class="ability-desc"><span class="tag tag-aoe">Gruppen-Schaden</span> Schaden an alle + Unterbrechung von Casts. <strong>Nicht gerade beim Cast stehen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Torschuss-Phase</div><div class="ability-desc">Bei 75% und 45%: Bälle erscheinen. <strong>Tank hält Boss während DDs Tore aktivieren.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">3</div><div class="boss-name">Überwucherter Baum</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">Bei 100 Energie: Explosives Wachstum weckt alle schlafenden Peitschen auf. Rindenstecher-Tank-Buster. Verzweigung beschwört einen Baum der sich selbst heilt.</div>
+        <div class="ability"><div class="ability-name">Rindenstecher</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Massiver physischer Schaden + 100% erhöhter phys. Schaden für 9 Sek. <strong>Defensiv-CD einsetzen — mit Buff kann nächster Treffer tödlich sein.</strong></div></div>
+        <div class="ability"><div class="ability-name">Hungrige Peitschen</div><div class="ability-desc">Peitschen bei Explosion aufwachen und vergiften Tank. <strong>Alle Peitschen auf Tank ziehen. Vergiftungsstapel beobachten.</strong></div></div>
+        <div class="ability"><div class="ability-name">Heilende Berührung (Baum)</div><div class="ability-desc"><span class="tag tag-int">Interrupt</span> Beschwörter Baum heilt Boss massiv. <strong>Interrupt — höchste Priorität wenn Baum erscheint.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">4</div><div class="boss-name">Echo von Doragosa</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">Überfließende Energie stapelt sich auf Spieler (max. 3) — bei 3 Stapeln: Arkanriss unter dem Spieler. Energievakuum bei 100% zieht alle Spieler.</div>
+        <div class="ability"><div class="ability-name">Energievakuum</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Zieht alle Spieler zu Doragosa. <strong>Boss so positionieren, dass die 20m-Zone nicht Arkanriss-Flächen überlappt. Sofort rauslaufen nach dem Sog.</strong></div></div>
+        <div class="ability"><div class="ability-name">Energiebombe</div><div class="ability-desc"><span class="tag tag-cd">CD</span> 8m-Zone um Tank — alle drinnen nehmen schweren Schaden. <strong>Defensiv einsetzen. Boss wegbewegen damit Zone nicht andere trifft.</strong></div></div>
+        <div class="ability"><div class="ability-name">Sternenatem</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Kegel-Atemattacke auf Zufallspieler. <strong>Aus dem Kegel rausbewegen — nicht direkt dahinter stehen.</strong></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="aa-heal" class="role-panel">
+    <div class="boss-card open">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">1</div><div class="boss-name">Vexamus</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Manabombe</div><div class="ability-desc"><span class="tag tag-disp">Dispell</span><span class="tag tag-move">Ausweichen</span> Trifft 3 Spieler — DoT für 4 Sek, dann Explosion. <strong>Bombenspieler heilen und wegschicken. Explosive Pfützen durch Laufrichtung kontrollieren.</strong></div></div>
+        <div class="ability"><div class="ability-name">Arkanriss</div><div class="ability-desc"><span class="tag tag-cd">CD</span><span class="tag tag-aoe">Gruppen-Schaden</span> Massiver Gruppenweiter Schaden. <strong>Heilungs-CD jetzt.</strong></div></div>
+        <div class="ability"><div class="ability-name">Arkan-Sphären</div><div class="ability-desc">Konstanter Schaden wenn Spieler Sphären aufnehmen. <strong>Spieler beim Aufnehmen heilen.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">2</div><div class="boss-name">Crawth</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Nach Tor-Aktivierung</div><div class="ability-desc"><span class="tag tag-cd">CD</span><span class="tag tag-aoe">Gruppen-Schaden</span> Nach Tor: anhaltender Schaden auf alle. <strong>Heilungs-CD nach Torschuss bereithalten.</strong></div></div>
+        <div class="ability"><div class="ability-name">Wilder Pickschlag</div><div class="ability-desc">Tank-Buster. <strong>Tank nach Treffer sofort aufheilen.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">3</div><div class="boss-name">Überwucherter Baum</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Vergiftung (Peitschen)</div><div class="ability-desc"><span class="tag tag-disp">Dispell</span> Tank wird vergiftet — stapelt sich. <strong>Vergiftung sofort dispellen — absolut höchste Priorität.</strong></div></div>
+        <div class="ability"><div class="ability-name">Rindenstecher</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Massive Schadenserhöhung danach. <strong>Externes Defensiv auf Tank legen wenn vorhanden.</strong></div></div>
+        <div class="ability"><div class="ability-name">Explosives Wachstum</div><div class="ability-desc"><span class="tag tag-cd">CD</span><span class="tag tag-aoe">Gruppen-Schaden</span> Peitschen erwachen. <strong>Gruppen-Heilungs-CD bereithalten.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">4</div><div class="boss-name">Echo von Doragosa</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Überfließende Energie</div><div class="ability-desc"><span class="tag tag-disp">Dispell</span> Debuff auf Spielern — stapelt sich bis Arkanriss. <strong>Debuffs promptly dispellen — verhindert Flächen-Explosion.</strong></div></div>
+        <div class="ability"><div class="ability-name">Energiebombe</div><div class="ability-desc">Schaden auf Tank. <strong>Tank nach Bomb sofort aufheilen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Energievakuum</div><div class="ability-desc">Sog zu Boss. <strong>Mobile Heilung beim Sog — alle nehmen Schaden wenn sie nicht rechtzeitig raus.</strong></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="aa-dd" class="role-panel">
+    <div class="boss-card open">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">1</div><div class="boss-name">Vexamus</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Arkan-Sphären</div><div class="ability-desc"><span class="tag tag-soak">Abfangen</span> Sphären abfangen — verhindert Energiegain. <strong>Auf Übersurgung-Debuff achten, nicht zu viele auf einmal aufnehmen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Manabombe</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Pfützen von anderen Spielern meiden. <strong>Pfützen sinnvoll am Rand ablegen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Arkanriss</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Flächen unter Spielern. <strong>Aus Flächen rauslaufen. Arkanriss-Sphären nicht berühren.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">2</div><div class="boss-name">Crawth</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Torschuss-Mechanik</div><div class="ability-desc"><span class="crit">Hauptmechanik:</span> Ball aufnehmen und in Tor schießen (Extra-Aktionstaste). <strong>3 Tore für Mechanik-Aktivierung — Rotes Tor für Stun-Phase (DPS-CDs rein).</strong></div></div>
+        <div class="ability"><div class="ability-name">Feuersturm (Rotes Tor)</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Feurige Zonen + Boss-Stun 12 Sek. <strong>Feuerzonen meiden, Boss-Stun = DPS-Burst-Fenster.</strong></div></div>
+        <div class="ability"><div class="ability-name">Sturm der Macht (Blaues Tor)</div><div class="ability-desc">Wirbelwinde + Haste-Buff-Sphären. <strong>Sphären aufnehmen für +45% Haste.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">3</div><div class="boss-name">Überwucherter Baum</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Schlafende Peitschen</div><div class="ability-desc"><span class="crit">Priorität:</span> Peitschen so schnell wie möglich töten. <strong>Je schneller die Peitschen sterben, desto weniger Vergiftungsstapel beim Tank.</strong></div></div>
+        <div class="ability"><div class="ability-name">Heilende Berührung (Baum)</div><div class="ability-desc"><span class="tag tag-int">Interrupt</span> Heilt Boss massiv. <strong>Sofort interrupten — höchste Priorität nach Beschwörung.</strong></div></div>
+        <div class="ability"><div class="ability-name">Keimung</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Flächen unter Spielern. <strong>Ausweichen und gleichzeitig in eine Richtung bewegen.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">4</div><div class="boss-name">Echo von Doragosa</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Arkanriss-Sphären</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Sphären aus Arkanriss-Flächen — bei Treffer: +1 Überfließende Energie. <strong>Nicht durch Sphären laufen — Stapelaufbau vermeiden.</strong></div></div>
+        <div class="ability"><div class="ability-name">Energievakuum</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Sog + 20m-Zone. <strong>Sofort rauslaufen aus der Zone nach dem Sog.</strong></div></div>
+        <div class="ability"><div class="ability-name">Sternenatem</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Kegel-Atem. <strong>Aus dem Kegel gehen.</strong></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GRUBE VON SARON ===== -->
+<div id="panel-ps" class="dungeon-panel">
+  <div class="role-nav">
+    <button class="rtab tank active" onclick="showRole('ps','tank',this)">🛡 Tank</button>
+    <button class="rtab heal" onclick="showRole('ps','heal',this)">💚 Heiler</button>
+    <button class="rtab dd" onclick="showRole('ps','dd',this)">⚔ DD</button>
+  </div>
+
+  <div id="ps-tank" class="role-panel active">
+    <div class="boss-card open">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">1</div><div class="boss-name">Schmiedemeister Garfrost</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">Garfrost wirft Sarionitsteine auf 2 Spieler. Ein Stein muss mit Erzbrecher zerstört werden (sonst 8 Sek Stun). Der andere dient als Deckung gegen Gletscherüberladung.</div>
+        <div class="ability"><div class="ability-name">Erzbrecher</div><div class="ability-desc"><span class="crit">Kritisch:</span> Tank MUSS einen Sarionistein zerstören — sonst 8 Sek Stun. <strong>Stein vor Gletscherüberladung zerstören, Sludge-Pfütze sinnvoll platzieren.</strong></div></div>
+        <div class="ability"><div class="ability-name">Gletscherüberladung</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Kanalisierung in eine der Schmelzöfen — tödlich ohne Sichtunterbrechung. <strong>Hinter verbliebenem Sarionistein verstecken für Sichtlinie.</strong></div></div>
+        <div class="ability"><div class="ability-name">Kryostomp</div><div class="ability-desc"><span class="tag tag-cd">CD</span><span class="tag tag-aoe">Gruppen-Schaden</span> Gruppen-AoE + zerstört anderen Stein. <strong>Defensiv aktivieren. Erzstücke vermeiden.</strong></div></div>
+        <div class="ability"><div class="ability-name">Kryoscherben</div><div class="ability-desc"><span class="tag tag-disp">Dispell</span> Magischer Debuff nach Kryostomp — erhöht Frostschaden um 50%. <strong>Sofort dispellen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Siphonierende Kälte</div><div class="ability-desc"><span class="tag tag-aoe">Gruppen-Schaden</span> Anhaltender Frostschaden durch den ganzen Kampf. <strong>Defensivs in Rotation halten.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">2</div><div class="boss-name">Ick & Krick</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">Beide teilen HP durch Nekroverknüpfung. Krick teleportiert sich und beschwört Krick-Schatten. Der echte Krick castet Todespfeil auf zufällige Spieler. Ick fixiert bei Hol sie, Ick!</div>
+        <div class="ability"><div class="ability-name">Peststoß</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Ick schlägt Tank — hinterlässt Pest-Pfütze. <strong>Pfützen sinnvoll ablegen, nicht stapeln. Defensiv aktivieren.</strong></div></div>
+        <div class="ability"><div class="ability-name">Krick-Schatten</div><div class="ability-desc">Schatten beschworen durch Schattenverschiebung. <strong>Schatten auf Ick ziehen für Cleave. Krick-Schatten-Casts interrupten.</strong></div></div>
+        <div class="ability"><div class="ability-name">Hol sie, Ick!</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Ick fixiert Zufallsspieler — als Tank kiten und Pfützen meiden. <strong>Pfützen beim Kiten nicht berühren.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">3</div><div class="boss-name">Seuchenlord Tyrannus</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">Tyrannus beschwört Knochenhaufen bei Pull. Infused-Haufen müssen eingefroren werden (durch Reifefang-Mechanic). Army of the Dead aktiviert alle Haufen.</div>
+        <div class="ability"><div class="ability-name">Seuchenlord-Mal</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Wirft Tank umher — Positionierung gestört. <strong>Defensiv einsetzen, Infused-Haufen trotzdem ansteuern nach dem Wurf.</strong></div></div>
+        <div class="ability"><div class="ability-name">Rotlinge (Army of the Dead)</div><div class="ability-desc">Reguläre Haufen spawnen Rotlinge — vergiften Tank (Faulende Hiebe). <strong>Alle Rotlinge und Seuchenverbreiter sofort aufnehmen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Reifefang-Mechanic</div><div class="ability-desc"><span class="tag tag-soak">Abfangen</span> Reifefang zielt auf 2 Spieler — auf Infused-Haufen laufen um einzufrieren. <strong>Tank positioniert Boss nahe an Infused-Haufen.</strong></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ps-heal" class="role-panel">
+    <div class="boss-card open">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">1</div><div class="boss-name">Schmiedemeister Garfrost</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Siphonierende Kälte</div><div class="ability-desc"><span class="tag tag-aoe">Gruppen-Schaden</span> Durchgehender Frost-Rot durch ganzen Kampf. <strong>Gruppenweite Heilung konstant aufrechterhalten.</strong></div></div>
+        <div class="ability"><div class="ability-name">Kryoscherben</div><div class="ability-desc"><span class="tag tag-disp">Dispell</span> Magisch — sofort dispellen nach Kryostomp. <strong>Höchste Dispell-Priorität.</strong></div></div>
+        <div class="ability"><div class="ability-name">Kryostomp</div><div class="ability-desc"><span class="tag tag-cd">CD</span><span class="tag tag-aoe">Gruppen-Schaden</span> Gruppen-Burst. <strong>Heilungs-CD hier einsetzen.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">2</div><div class="boss-name">Ick & Krick</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Pestausbreitung</div><div class="ability-desc"><span class="tag tag-aoe">Gruppen-Schaden</span> Ick speit Pest auf Arena. <strong>Spieler aus Pestbereichen herausheilen, Beweglichkeit priorisieren.</strong></div></div>
+        <div class="ability"><div class="ability-name">Schattenbinden</div><div class="ability-desc"><span class="tag tag-disp">Dispell</span> Krick-Schatten kanalisieren Fluch auf Spieler. <strong>Fluch-Dispell oder Interrupt durch DDs.</strong></div></div>
+        <div class="ability"><div class="ability-name">Todespfeil (echter Krick)</div><div class="ability-desc"><span class="tag tag-int">Interrupt</span><span class="tag tag-aoe">Gruppen-Schaden</span> Tödlich wenn nicht unterbrochen. <strong>DDs müssen echten Krick interrupten — Heiler bereithalten falls Fehler.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">3</div><div class="boss-name">Seuchenlord Tyrannus</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Knochen-Infusion</div><div class="ability-desc"><span class="tag tag-aoe">Gruppen-Schaden</span> DoT auf alle bei Pull. <strong>Gruppe aufheilen bevor Army of the Dead beginnt.</strong></div></div>
+        <div class="ability"><div class="ability-name">Seuchenverbreiter (Infused)</div><div class="ability-desc">Faulende Hiebe vergiften Tank. <strong>Tank-Heilung priorisieren während Seuchenverbreiter leben.</strong></div></div>
+        <div class="ability"><div class="ability-name">Pestpfeil</div><div class="ability-desc"><span class="tag tag-int">Interrupt</span> Seuchenverbreiter casten Pestpfeil. <strong>DDs interrupten — Heiler bei Misserfolg bereithalten.</strong></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ps-dd" class="role-panel">
+    <div class="boss-card open">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">1</div><div class="boss-name">Schmiedemeister Garfrost</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Saronit werfen (Platzierung)</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Steine müssen am Rand platziert werden. <strong>Tank zerstört einen — der andere bleibt für Sichtlinien-Deckung bei Gletscherüberladung.</strong></div></div>
+        <div class="ability"><div class="ability-name">Gletscherüberladung</div><div class="ability-desc"><span class="crit">Kritisch:</span> Ohne Sichtunterbrechung tödlich. <strong>Sofort hinter dem verbliebenen Stein verstecken wenn Garfrost einen Ofen anvisiert.</strong></div></div>
+        <div class="ability"><div class="ability-name">Kryoscherben</div><div class="ability-desc"><span class="tag tag-disp">Dispell</span> Heiler dispellt — DDs mit Frostschaden-Debuff Defensiv nutzen. <strong>Weniger durch Frost-Flächen laufen mit aktivem Debuff.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">2</div><div class="boss-name">Ick & Krick</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Todespfeil (echter Krick)</div><div class="ability-desc"><span class="tag tag-int">Interrupt</span> <span class="crit">Höchste Priorität.</span> <strong>Echten Krick identifizieren (nicht die Schatten) und sofort interrupten.</strong></div></div>
+        <div class="ability"><div class="ability-name">Krick-Schatten</div><div class="ability-desc">Schatten casten Schattenbinden. <strong>Schatten auf Ick ziehen für Cleave — Schattenbinden unterbrechen oder Kanalisation brechen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Pestgebiete</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Pfützen überall. <strong>Nicht stehenbleiben.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">3</div><div class="boss-name">Seuchenlord Tyrannus</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Reifefang-Mechanic</div><div class="ability-desc"><span class="tag tag-soak">Abfangen</span> 2 Spieler werden targetiert — auf Infused-Haufen zulaufen. <strong>Möglichst viele Infused-Haufen mit dem Reif einfrieren (breites Laufen).</strong></div></div>
+        <div class="ability"><div class="ability-name">Seuchenverbreiter (Infused)</div><div class="ability-desc"><span class="tag tag-int">Interrupt</span><span class="tag tag-cd">CD</span> Spawnen bei Army of the Dead aus Infused-Haufen. <strong>Sofort fokussieren und Pestpfeil interrupten. DPS-CD für Burst-Phase.</strong></div></div>
+        <div class="ability"><div class="ability-name">Knochenhaufen (normal)</div><div class="ability-desc">Spawnen Rotlinge. <strong>Rotlinge CC'en oder schnell töten um Tank-Vergiftung zu minimieren.</strong></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SITZ DES TRIUMVIRATS ===== -->
+<div id="panel-st" class="dungeon-panel">
+  <div class="role-nav">
+    <button class="rtab tank active" onclick="showRole('st','tank',this)">🛡 Tank</button>
+    <button class="rtab heal" onclick="showRole('st','heal',this)">💚 Heiler</button>
+    <button class="rtab dd" onclick="showRole('st','dd',this)">⚔ DD</button>
+  </div>
+
+  <div id="st-tank" class="role-panel active">
+    <div class="boss-card open">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">1</div><div class="boss-name">Zuraal der Aufgeteilte</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">4 Erbarungslose Unterwürfige kanalisieren Strahlen auf den Boss. Adds erscheinen — wenn sie zu lange leben explodieren sie für Gruppenweiten Schaden (Crashende Leere).</div>
+        <div class="ability"><div class="ability-name">Crashende Leere</div><div class="ability-desc"><span class="crit">Kritisch:</span> Adds müssen sofort sterben. <strong>Adds schnell aufnehmen und auf Gruppe ziehen für AoE.</strong></div></div>
+        <div class="ability"><div class="ability-name">Riss-Positionierung</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Risse erscheinen. <strong>Boss und Adds mindestens 30m von Rissen fernhalten.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">2</div><div class="boss-name">Riftwächter</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">4 Riftwächter müssen für Boss-Spawn besiegt werden — sie müssen innerhalb 30m eines Rifts sterben sonst explodieren die Rifts.</div>
+        <div class="ability"><div class="ability-name">30m-Regel</div><div class="ability-desc"><span class="crit">Tank-Pflicht:</span> Riftwächter immer innerhalb 30m eines Rifts halten. <strong>Boss nie zu weit vom nächsten Riss tanken — Explosion = Gruppenwipe.</strong></div></div>
+        <div class="ability"><div class="ability-name">Rissessenz</div><div class="ability-desc"><span class="tag tag-disp">Dispell</span> Magischer Debuff auf Spieler. <strong>Sofort dispellen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Leerer-Stoß</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Tank-Buster. <strong>Defensiv einsetzen.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">3</div><div class="boss-name">Vizekönigin Nazar</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">Abyssal-Lanze stapelt sich auf Tank. Bei 3 Stapeln + Diskordanter Strahl = tödlich. Tore des Abgrunds erscheinen und spawnen viele Orbs.</div>
+        <div class="ability"><div class="ability-name">Abyssal-Lanze</div><div class="ability-desc"><span class="crit">Kritisch:</span> Stapelt sich auf Tank. <strong>Bei 3 Stapeln MUSS Diskordanter Strahl vermieden werden — oder Defensiv-CDs sind Pflicht.</strong></div></div>
+        <div class="ability"><div class="ability-name">Tore des Abgrunds</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Gruppenweiter AoE + viele Orbs. <strong>Orbs meiden, Boss sicher positionieren.</strong></div></div>
+        <div class="ability"><div class="ability-name">Massen-Leereninfusion</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Zielt auf 3 Spieler. <strong>Defensiv bei Stack + Kanalisierung.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">4</div><div class="boss-name">L'ura</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">L'uras Leere-Durchbohren trifft Tank + AoE um Tank. Void-Bomben detonieren auf Spieler — Dash durch Bomben für Schadens-Boost.</div>
+        <div class="ability"><div class="ability-name">Leere-Durchbohren</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Schwerer Tank-Schaden + AoE um Tank. <strong>Gruppe fernhalten. Defensiv einsetzen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Void-Bomben</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Bomben detonieren auf Spielern. <strong>Als Tank vor Void-Bombe positionieren damit DDs durch hindurchdachen können.</strong></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="st-heal" class="role-panel">
+    <div class="boss-card open">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">1</div><div class="boss-name">Zuraal der Aufgeteilte</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Leechen Leere-Debuff</div><div class="ability-desc"><span class="tag tag-disp">Dispell</span> Heilungsabsorb auf Spielern. <strong>Sofort dispellen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Crashende Leere</div><div class="ability-desc"><span class="tag tag-cd">CD</span><span class="tag tag-aoe">Gruppen-Schaden</span> Add-Explosion. <strong>Gruppen-CD wenn Adds nicht schnell genug sterben.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">2</div><div class="boss-name">Riftwächter</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Riftriss (Void-Auswurf)</div><div class="ability-desc"><span class="tag tag-cd">CD</span><span class="tag tag-aoe">Gruppen-Schaden</span> Schwerer Gruppen-Burst nach Riss. <strong>Heilungs-CD nach Void-Auswurf.</strong></div></div>
+        <div class="ability"><div class="ability-name">Rissessenz</div><div class="ability-desc"><span class="tag tag-disp">Dispell</span> Magisch — sofort dispellen. <strong>Priorität-Dispell.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">3</div><div class="boss-name">Vizekönigin Nazar</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Leereninfusion</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Kanalisierung auf Zufallsspieler — Schaden + Defensiv-Anforderung. <strong>Spieler mit Defensiv oder externem Support helfen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Tore des Abgrunds</div><div class="ability-desc"><span class="tag tag-cd">CD</span><span class="tag tag-aoe">Gruppen-Schaden</span> Massenphase. <strong>Gruppen-Heilungs-CD einsetzen.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">4</div><div class="boss-name">L'ura</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Leere-Durchbohren</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Tank + Nahbereich. <strong>Tank nach jedem Treffer aufheilen. Gruppe von Tank fernhalten.</strong></div></div>
+        <div class="ability"><div class="ability-name">Void-Bomben</div><div class="ability-desc">Spieler werden targetiert. <strong>Targetierte Spieler heilen — Dash-Phase bedeutet hohen Schaden.</strong></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="st-dd" class="role-panel">
+    <div class="boss-card open">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">1</div><div class="boss-name">Zuraal der Aufgeteilte</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Adds sofort töten</div><div class="ability-desc"><span class="crit">Höchste Priorität.</span> Wenn Adds lange leben explodieren sie (Crashende Leere). <strong>AoE-CDs für Add-Phasen aufsparen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Risse</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Risse auf dem Boden. <strong>30m-Abstand von Rissen halten.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">2</div><div class="boss-name">Riftwächter</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Schattenheilung</div><div class="ability-desc"><span class="tag tag-int">Interrupt</span> Riftwächter heilen sich. <strong>Interrupten oder CC einsetzen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Backstab</div><div class="ability-desc">Riftwächter erscheint hinter Zufallsspieler. <strong>Defensiv wenn targetiert, nicht überrascht werden.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">3</div><div class="boss-name">Vizekönigin Nazar</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Abyssal-Lanze (Tank-Stacks)</div><div class="ability-desc">Tank nimmt Stacks. <strong>Bei 3 Stacks auf Tank: Tank ausweichen helfen oder Schaden zeitlich koordinieren.</strong></div></div>
+        <div class="ability"><div class="ability-name">Leereninfusion</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Kanalisierung. <strong>Defensiv wenn targetiert.</strong></div></div>
+        <div class="ability"><div class="ability-name">Orbs meiden</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Tore spawnen viele Orbs. <strong>Beweglich bleiben — keine stures Stehenbleiben.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">4</div><div class="boss-name">L'ura</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Void-Bomben</div><div class="ability-desc"><span class="tag tag-soak">Abfangen</span> <span class="tip">Mechanic:</span> Durch detonierende Bomben dashen für Schadens-Boost auf L'ura. <strong>Dash-Fähigkeiten durch Bomben einsetzen — koordinieren mit Tank für Position.</strong></div></div>
+        <div class="ability"><div class="ability-name">Leere-Durchbohren</div><div class="ability-desc">AoE um Tank. <strong>Abstand zum Tank halten.</strong></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HIMMELSNADEL (SKYREACH) ===== -->
+<div id="panel-sr" class="dungeon-panel">
+  <div class="role-nav">
+    <button class="rtab tank active" onclick="showRole('sr','tank',this)">🛡 Tank</button>
+    <button class="rtab heal" onclick="showRole('sr','heal',this)">💚 Heiler</button>
+    <button class="rtab dd" onclick="showRole('sr','dd',this)">⚔ DD</button>
+  </div>
+
+  <div id="sr-tank" class="role-panel active">
+    <div class="boss-card open">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">1</div><div class="boss-name">Araknath</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">Araknath greift mit Brennenden Klingen und Sonnenbrand an. Schutzprotokoll-Fähigkeit wurde für Midnight um 150% erhöht.</div>
+        <div class="ability"><div class="ability-name">Brennende Klingen</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Tank-Debuff. <strong>Defensiv bei Debuff-Anwendung, aufpassen bei Stapeln.</strong></div></div>
+        <div class="ability"><div class="ability-name">Sonnenbrand</div><div class="ability-desc"><span class="tag tag-aoe">Gruppen-Schaden</span> AoE auf Gruppe. <strong>Defensiv bereithalten — Heiler informieren.</strong></div></div>
+        <div class="ability"><div class="ability-name">Schutzprotokoll</div><div class="ability-desc"><span class="crit">Gefährlich:</span> +150% erhöhter Schaden für Midnight. <strong>Interrupten wenn möglich oder defensiv voll einsetzen.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">2</div><div class="boss-name">Rukhran</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">Scharfe Klauen reduziert Rüstung — stapelt sich. Federsturm trifft die Gruppe.</div>
+        <div class="ability"><div class="ability-name">Scharfe Klauen</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Stapelbarer Rüstungsreduzierungs-Debuff. <strong>Defensivs in Rotation halten — bei hohen Stapeln ist Tank sehr fragil.</strong></div></div>
+        <div class="ability"><div class="ability-name">Federsturm</div><div class="ability-desc"><span class="tag tag-aoe">Gruppen-Schaden</span> Gruppen-AoE. <strong>Defensiv nach Federsturm.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">3</div><div class="boss-name">Erzwächter Viryx</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">Kettengriff hebt Spieler in die Höhe — nicht vom Rand fallen. Solarflut trifft die Gruppe.</div>
+        <div class="ability"><div class="ability-name">Kettengriff</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Hebt Spieler hoch und bewegt sie. <strong>Nicht Richtung Plattformrand targetiert werden. Tank stabil positionieren.</strong></div></div>
+        <div class="ability"><div class="ability-name">Solarflut</div><div class="ability-desc"><span class="tag tag-aoe">Gruppen-Schaden</span> Gruppen-AoE. <strong>Defensiv aktivieren.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">4</div><div class="boss-name">Solarer Wächter</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="boss-overview">Brutaler Schlag ist der stärkste Tank-Buster der Instanz. Lichtflut = größter Gruppen-Burst-Moment in Himmelsnadel.</div>
+        <div class="ability"><div class="ability-name">Brutaler Schlag</div><div class="ability-desc"><span class="tag tag-cd">CD</span> <span class="crit">Stärkster Tank-Buster der Instanz.</span> <strong>Immer Defensiv einsetzen — kann ohne Defensiv fatal sein.</strong></div></div>
+        <div class="ability"><div class="ability-name">Lichtflut</div><div class="ability-desc"><span class="tag tag-cd">CD</span><span class="tag tag-aoe">Gruppen-Schaden</span> Größter Gruppen-Burst-Moment. <strong>Heilungs-CD koordinieren. Eigene Defensivs bereithalten.</strong></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sr-heal" class="role-panel">
+    <div class="boss-card open">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">1</div><div class="boss-name">Araknath</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Sonnenbrand</div><div class="ability-desc"><span class="tag tag-cd">CD</span><span class="tag tag-aoe">Gruppen-Schaden</span> Gruppen-AoE. <strong>Heilungs-CD bereithalten.</strong></div></div>
+        <div class="ability"><div class="ability-name">Schutzprotokoll</div><div class="ability-desc"><span class="crit">150% Schadenserhöhung.</span> <strong>Wenn nicht unterbrochen: Tank-Notfall-Heilung bereithalten.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">2</div><div class="boss-name">Rukhran</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Rüstungsreduzierung (Stapel)</div><div class="ability-desc">Tank wird bei Stapeln sehr fragil. <strong>Externe Defensivs auf Tank legen bei hohen Stapeln.</strong></div></div>
+        <div class="ability"><div class="ability-name">Federsturm</div><div class="ability-desc"><span class="tag tag-cd">CD</span><span class="tag tag-aoe">Gruppen-Schaden</span> <strong>Heilungs-CD hier.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">3</div><div class="boss-name">Erzwächter Viryx</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Kettengriff</div><div class="ability-desc">Spieler werden hochgehoben. <strong>Hochgehobene Spieler heilen — sie nehmen Schaden beim Landen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Solarflut</div><div class="ability-desc"><span class="tag tag-cd">CD</span><span class="tag tag-aoe">Gruppen-Schaden</span> <strong>Heilungs-CD einsetzen.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">4</div><div class="boss-name">Solarer Wächter</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Lichtflut</div><div class="ability-desc"><span class="crit">Größter Heilungsmoment der Instanz.</span> <strong>Stärksten Heilungs-CD aufsparen. Gruppe vorher aufheilen.</strong></div></div>
+        <div class="ability"><div class="ability-name">Brutaler Schlag</div><div class="ability-desc"><span class="tag tag-cd">CD</span> Stärkster Tank-Buster. <strong>Externes Defensiv auf Tank wenn vorhanden.</strong></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sr-dd" class="role-panel">
+    <div class="boss-card open">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">1</div><div class="boss-name">Araknath</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Schutzprotokoll</div><div class="ability-desc"><span class="tag tag-int">Interrupt</span> <span class="crit">+150% Schaden für Midnight.</span> <strong>Höchste Interrupt-Priorität in diesem Kampf.</strong></div></div>
+        <div class="ability"><div class="ability-name">Sonnenbrand</div><div class="ability-desc"><span class="tag tag-move">Ausweichen</span> Gruppen-AoE. <strong>Defensiv aktivieren wenn nicht ausweichbar.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">2</div><div class="boss-name">Rukhran</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Federsturm</div><div class="ability-desc"><span class="tag tag-aoe">Gruppen-Schaden</span> Gruppen-AoE. <strong>Defensiv aktivieren.</strong></div></div>
+        <div class="ability"><div class="ability-name">Windklinge (Trash)</div><div class="ability-desc">Magieschaden bei Melee-Angriffen. <strong>Aufpassen bei hohem Tank-Debuff-Level.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">3</div><div class="boss-name">Erzwächter Viryx</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Kettengriff</div><div class="ability-desc"><span class="crit">Beim Hochheben:</span> Nicht vom Rand fallen. <strong>Beim Targetiert-Werden sofort Plattformrand beachten.</strong></div></div>
+        <div class="ability"><div class="ability-name">Abwehren (Trash)</div><div class="ability-desc"><span class="tag tag-int">Interrupt</span> Knockback-AoE. <strong>Unterbrechen — Knockback bei falschem Timing tödlich am Rand.</strong></div></div>
+      </div>
+    </div>
+    <div class="boss-card">
+      <div class="boss-header" onclick="toggleBoss(this)">
+        <div class="boss-num">4</div><div class="boss-name">Solarer Wächter</div><div class="boss-toggle">▼</div>
+      </div>
+      <div class="boss-body">
+        <div class="ability"><div class="ability-name">Lichtflut</div><div class="ability-desc"><span class="tag tag-cd">CD</span><span class="tag tag-aoe">Gruppen-Schaden</span> Stärkster Gruppen-Burst. <strong>Defensiv einsetzen. Heiler-CD kündigen wenn kein ansagen vorhanden.</strong></div></div>
+        <div class="ability"><div class="ability-name">Brutaler Schlag</div><div class="ability-desc">Tank-Buster-AoE. <strong>Vom Tank fernhalten.</strong></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Midnight Season 1 — Startdatum M+: 24. März 2026 · Quellen: Blizzard Dungeonführer via starfallguild.com, wow.gg, aroundthemagetable.com, method.gg
+</footer>
+
+<script>
+function showDungeon(id, btn) {
+  document.querySelectorAll('.dungeon-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.dtab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function showRole(dungeon, role, btn) {
+  const panel = document.getElementById('panel-' + dungeon);
+  panel.querySelectorAll('.role-panel').forEach(p => p.classList.remove('active'));
+  panel.querySelectorAll('.rtab').forEach(t => t.classList.remove('active'));
+  document.getElementById(dungeon + '-' + role).classList.add('active');
+  btn.classList.add('active');
+}
+
+function toggleBoss(header) {
+  const card = header.parentElement;
+  card.classList.toggle('open');
+}
+</script>
+</body>
+</html>
